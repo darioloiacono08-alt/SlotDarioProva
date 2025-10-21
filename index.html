@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Pirate Slots 3x5 – 15 Lines</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  :root{--gold:#ffd166;--gold-strong:#ffb703;--accent:#00c2ff;--panel:#161b22;--panel-2:#0f141a;--ok:#13ce66}
+  .app{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:12px}
+  .header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:40px;height:40px;border-radius:10px}
+  .hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .hud .card{background:var(--panel);border:1px solid #21262d;border-radius:14px;padding:10px 12px;min-width:130px}
+  .hud .value{font-weight:700;font-variant-numeric:tabular-nums}
+  .jackpot{display:flex;flex-direction:column;gap:6px}
+  .jbar{height:8px;background:#2d333b;border-radius:8px;overflow:hidden}
+  .jbar > span{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ffb703);width:0%}
+  .vol{display:flex;align-items:center;gap:8px}
+  .vol button{min-width:44px}
+
+  .slot-wrap{background:linear-gradient(180deg,#0f1720,#0b1016);border:1px solid #21262d;border-radius:16px;padding:10px;display:grid;gap:10px}
+  .reels{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow:hidden;background:url('images/sfondo.png') center/cover no-repeat;border-radius:12px;padding:10px}
+  .col{height:360px;background:rgba(9,12,16,.55);backdrop-filter:blur(2px);border:1px solid #1f2933;border-radius:12px;overflow:hidden;position:relative}
+  .symbol{width:100%;height:120px;display:flex;align-items:center;justify-content:center}
+  .symbol img{max-width:84%;max-height:84%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+  .col.spinning .strip{transition:transform var(--t,1s) cubic-bezier(.22,.61,.36,1);will-change:transform}
+  .strip{position:absolute;top:0;left:0;right:0}
+
+  .win{position:relative}
+  .win::after{content:"";position:absolute;inset:6px;border-radius:12px;border:3px solid var(--gold);box-shadow:0 0 12px 3px rgba(255,214,102,.6), inset 0 0 10px rgba(255,214,102,.35);pointer-events:none}
+
+  .controls{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px}
+  .panel{background:var(--panel);border:1px solid #21262d;border-radius:14px;padding:10px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  button,select{appearance:none;background:#1f2937;color:#fff;border:1px solid #2b3645;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.06)} button:disabled{opacity:.5;cursor:not-allowed}
+  .spin{font-size:20px;background:linear-gradient(180deg,#18a34a,#12813a);border:1px solid #0d6b2e;box-shadow:0 6px 16px rgba(19,206,102,.25)}
+  .buy{background:linear-gradient(180deg,#f97316,#ea580c);border:1px solid #c2410c}
+  .turbo.on,.autoplay.on{outline:2px solid var(--accent)}
+  .badge{display:inline-flex;gap:8px;align-items:center;background:#132235;border:1px solid #1d3a57;border-radius:12px;padding:6px 10px}
+  .badge b{color:#7dd3fc}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+  .overlay.show{display:flex}
+  .win-popup{position:relative;background:transparent;border-radius:16px;text-align:center;cursor:pointer}
+  .win-popup img{width:min(520px,90vw);height:auto}
+  .win-amount{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(24px,5vw,46px);font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+  .win-actions{margin-top:8px;text-align:center}
+  .win-actions button{background:#0f172a}
+
+  details.payt{background:var(--panel-2);border:1px solid #21262d;border-radius:14px;padding:10px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px dashed #2b3645;padding:6px} th{text-align:left}
+  .cat-bassa{color:#9ae6b4}.cat-media{color:#f6d365}.cat-alta{color:#f9a8d4}
+  .legend{font-size:13px;color:#9ba3af}
+
+  @media (max-width:880px){.controls{grid-template-columns:1fr}.col{height:270px}.symbol{height:90px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <img src="images/forziere.png" alt="logo" loading="lazy" />
+      <div>
+        <!-- Solo testo cambiato: non influisce sul JS -->
+        <div style="font-weight:800">Pirates Of Captain Dik</div>
+        <small>3×5 • 15 linee • L2R • Wild & Scatter</small>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="card">Saldo<br><span id="balance" class="value">€ 1.000,00</span></div>
+      <div class="card">Puntata<br><select id="bet"></select></div>
+      <div class="card jackpot">
+        <div>Jackpot</div>
+        <div class="value" id="jackpot">€ 1.000,00</div>
+        <div class="jbar"><span id="jackpotBar"></span></div>
+      </div>
+      <div class="card"><span class="badge" id="fsBadge" style="display:none">🏴‍☠️ FS: <b id="fsLeft">10</b> • x<b id="fsMult">2</b></span></div>
+      <div class="card vol">Volume<br><button id="volBtn" title="Audio On/Off">🔊</button></div>
+    </div>
+  </div>
+
+  <div class="slot-wrap">
+    <div id="reels" class="reels" aria-live="polite"></div>
+
+    <div class="controls">
+      <div class="panel">
+        <div class="grid">
+          <button id="autoplay" class="autoplay" title="Autoplay">Autoplay</button>
+          <select id="autonum" title="Numero di giri"><option>10</option><option>20</option><option>50</option><option>100</option></select>
+          <button id="turbo" class="turbo" title="Turbo">Turbo</button>
+          <button id="buy" class="buy" title="Compra Bonus (100×)">Compra Bonus</button>
+          <div></div><div></div>
+        </div>
+      </div>
+
+      <div class="panel"><button id="spin" class="spin" style="width:100%;height:64px">SPIN</button></div>
+
+      <div class="panel">
+        <div class="legend">
+          <b>Regole:</b> 3+ simboli uguali su una delle 15 linee <i>da sinistra verso destra</i> (L2R).<br>
+          WILD sostituisce tutti i simboli eccetto SCATTER. 3+ SCATTER attivano 10 Free Spins con moltiplicatore che raddoppia dopo ogni vincita (2×, 4×, 8×…). In FS, pausa su vincite ≥5× (Medium) o ≥10× (Big).<br>
+          <b>Jackpot:</b> cresce dell’1% della puntata; può attivarsi casualmente a fine spin e paga l’intero montepremi.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="payt">
+    <summary>📜 Tabella Pagamenti (puntata × moltiplicatore)</summary>
+    <table>
+      <thead><tr><th>Categoria</th><th>Simbolo</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody>
+        <tr><td class="cat-bassa">bassa</td><td>moneta</td><td>0.5×</td><td>1×</td><td>5×</td></tr>
+        <tr><td class="cat-bassa">bassa</td><td>uncino</td><td>0.5×</td><td>1×</td><td>6×</td></tr>
+        <tr><td class="cat-bassa">bassa</td><td>bussola</td><td>1×</td><td>2×</td><td>8×</td></tr>
+        <tr><td class="cat-media">media</td><td>bottiglia</td><td>2×</td><td>5×</td><td>15×</td></tr>
+        <tr><td class="cat-media">media</td><td>teschio</td><td>2.5×</td><td>6×</td><td>18×</td></tr>
+        <tr><td class="cat-media">media</td><td>mappa</td><td>3×</td><td>7×</td><td>20×</td></tr>
+        <tr><td class="cat-alta">alta</td><td>pappagallo</td><td>5×</td><td>15×</td><td>40×</td></tr>
+        <tr><td class="cat-alta">alta</td><td>forziere</td><td>8×</td><td>20×</td><td>80×</td></tr>
+        <tr><td class="cat-alta">alta</td><td>pirata</td><td>15×</td><td>40×</td><td>150×</td></tr>
+      </tbody>
+    </table>
+  </details>
+</div>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="win-popup" aria-label="Premi per chiudere il popup">
+    <img id="winBanner" src="images/lowwin.png" alt="Win" loading="lazy">
+    <div id="winAmount" class="win-amount">€ 0,00</div>
+    <div class="win-actions"><button id="closeWin">OK</button></div>
+  </div>
+</div>
+
+<link rel="preload" as="image" href="images/wild.png">
+<link rel="preload" as="image" href="images/scatter.png">
+
+<script src="script.js"></script>
+</body>
+</html>
